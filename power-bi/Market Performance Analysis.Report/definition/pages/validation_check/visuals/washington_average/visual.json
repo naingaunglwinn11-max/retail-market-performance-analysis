@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "_Measures.Demo Orchard Average Retail Price",
-              "nativeQueryRef": "Washington Avg Retail Price"
+              "nativeQueryRef": "Demo Orchard Avg Retail Price"
             }
           ]
         }

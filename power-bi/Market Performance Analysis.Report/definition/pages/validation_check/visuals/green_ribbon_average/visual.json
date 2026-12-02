@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "_Measures.Demo Pantry Average Retail Price",
-              "nativeQueryRef": "Green Ribbon Avg Retail Price"
+              "nativeQueryRef": "Demo Pantry Avg Retail Price"
             }
           ]
         }

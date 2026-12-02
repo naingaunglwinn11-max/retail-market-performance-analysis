@@ -103,13 +103,13 @@ table _Measures
 		displayFolder: Validation Support
 		lineageTag: 3381f330-d771-460b-b032-dd36fd19e730
 
-	/// Validation benchmark for the Washington brand average retail price.
+	/// Validation benchmark for the fictional Demo Orchard brand average retail price.
 	measure 'Demo Orchard Average Retail Price' = CALCULATE([Average Retail Price], Products[Brand] = "Demo Orchard")
 		formatString: $0.00
 		displayFolder: Validation Support
 		lineageTag: e07e422b-d7c6-4454-a9c8-7507f444e1e8
 
-	/// Validation benchmark for the Green Ribbon brand average retail price.
+	/// Validation benchmark for the fictional Demo Pantry brand average retail price.
 	measure 'Demo Pantry Average Retail Price' = CALCULATE([Average Retail Price], Products[Brand] = "Demo Pantry")
 		formatString: $0.00
 		displayFolder: Validation Support
