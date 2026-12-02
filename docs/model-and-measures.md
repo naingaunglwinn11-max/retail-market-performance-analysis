@@ -38,3 +38,5 @@ Calendar filters sales through the active transaction-date relationship. The sto
 ## Presentation
 
 The archived presentation walked through Power Query, the model, the measure definitions, and then the executive, customer, product, and store and returns pages. Its recommendations were to balance margin and return rate against sales when reviewing products, compare store productivity using sales per square foot, and pair total sales with sales per customer when comparing segments. Those recommendations came from the academic exercise. The bundled fictional inputs support reproduction and exploration.
+
+Read the [selected original presentation notes](capstone-presentation-excerpts.md) for the author's walkthrough and recommendations.
