@@ -15,3 +15,28 @@ python3 verify_totals.py /path/to/authorized/Data /path/to/VALIDATION_BASELINE.j
 ```
 
 The PBIP page definitions, model relationships and DAX were inspected statically. Interactive report rendering and DAX execution require Power BI Desktop on Windows. This case study and verification script omit the original model cache, contact-like customer records and course-supplied data.
+
+## Sanitized Power BI Desktop project
+
+The [PBIP entry point](power-bi/Market%20Performance%20Analysis.pbip) opens the original five-page report definition and its TMDL semantic model. The public edition preserves the measure definitions, relationships, Power Query transformations and report visuals. The bundled inputs are deterministically generated fictional records. Report text referring to fixed results or the original store count has been generalized. Two validation measures reference fictional brands in the public edition.
+
+![Diagram of the Retail semantic model](docs/architecture.png)
+
+### Preview and verification
+
+![Python chart of synthetic retail figures](docs/synthetic-preview.png)
+
+The chart above is generated in Python from the bundled fixtures. The original [executive](docs/layout-previews/executive_summary.png), [product](docs/layout-previews/product_analysis.png), [customer](docs/layout-previews/customer_analysis.png) and [store and returns](docs/layout-previews/store_returns_analysis.png) previews show the coursework page layouts without customer rows or calculated values. They are static layout previews. A fresh Power BI Desktop screenshot could not be produced on this Mac.
+
+| Run | Transaction rows | Gross sales | Gross margin |
+| --- | ---: | ---: | ---: |
+| Original academic dataset, previously reconciled in Python | 269,720 | 1,764,546.44 | 59.67% |
+| Public synthetic dataset, reconciled in Python | 288 | 8,638.00 | 23.52% |
+
+### Reproduce
+
+1. On Windows, open the PBIP in Power BI Desktop. In **Transform data > Manage Parameters**, set `DataFolder` to the absolute path of this repository’s `power-bi/Data` folder.
+2. Apply the parameter change and refresh. The project contains no cache, so visuals need a successful local refresh to populate.
+3. Run `python3 verify_project.py` to check the PBIP pointers, report page files and fixture relationships. Run `python3 verify_totals.py power-bi/Data SyntheticBaseline.json` to reconcile all 12 synthetic KPI checks. `python3 generate_demo.py` recreates the inputs.
+
+The sanitized PBIP has been checked statically and the synthetic CSV metrics have been verified independently. **Opening and refreshing this edition in Power BI Desktop remain unverified.** The older original-data verification command remains available for an authorized local copy. [Microsoft Power BI projects documentation](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview)

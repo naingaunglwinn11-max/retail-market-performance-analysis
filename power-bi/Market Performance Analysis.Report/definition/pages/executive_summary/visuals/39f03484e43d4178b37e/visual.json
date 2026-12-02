@@ -1,0 +1,68 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "39f03484e43d4178b37e",
+  "position": {
+    "x": 40,
+    "y": 850,
+    "z": 3000,
+    "height": 150,
+    "width": 855,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "The 11 stores with no 1997 sales records are NOT confirmed 1998 openings.\nTheir 1998 revenue explains part of the increase in recorded sales coverage.\nCompare both-year stores separately when discussing like-for-like growth.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13pt",
+                      "color": "#475467",
+                      "fontWeight": "normal"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'The 11 stores with no 1997 sales records are NOT confirmed 1998 openings.\nTheir 1998 revenue explains part of the increase in recorded sales coverage.\nCompare both-year stores separately when discussing like-for-like growth.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "isHidden": true
+}

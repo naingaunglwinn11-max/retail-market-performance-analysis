@@ -1,0 +1,127 @@
+table Calendar
+	lineageTag: d56d2be0-0e3c-409b-8b6b-d76a70e3aa2e
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: m/d/yyyy
+		lineageTag: 96ad863f-c708-4f54-b98e-ded496437e17
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Start of Week'
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: 3abde8ac-0295-4b0b-b04c-1bd78c5e97a4
+		summarizeBy: none
+		sourceColumn: Start of Week
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Name of Day'
+		dataType: string
+		lineageTag: 55b1759f-79a4-4bb5-8aa6-5f55f3e96d16
+		summarizeBy: none
+		sourceColumn: Name of Day
+
+	column 'Start of Month'
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: 345f11fc-d1ab-4371-9074-4255671c3d1b
+		summarizeBy: none
+		sourceColumn: Start of Month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Name of Month'
+		dataType: string
+		lineageTag: 15c8d0dc-02e6-474d-acb3-91644f7a1b04
+		summarizeBy: none
+		sourceColumn: Name of Month
+		sortByColumn: 'Month Number'
+
+	column 'Quarter of Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: bf4ffdb8-e49e-47e4-be6a-012bbf164d74
+		summarizeBy: none
+		sourceColumn: Quarter of Year
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 200d89a5-769a-43e3-9969-eefc52c46637
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: 1dd0908b-b1e9-4759-98c9-bd04ae6723ef
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Month
+		dataType: string
+		lineageTag: 91803fc3-ecb7-4629-9ca2-989d2fdfb690
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dfbdedb7-2e47-4295-b40d-cfda33aad70b
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	column 'Month Year'
+		dataType: string
+		lineageTag: 5ac47104-aa17-4650-ba4c-517549b114bb
+		summarizeBy: none
+		sourceColumn: Month Year
+		sortByColumn: 'Month Year Sort'
+
+	column 'Month Year Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c20dccc-4334-4bad-8ad0-6d2cefae3c11
+		summarizeBy: none
+		sourceColumn: Month Year Sort
+
+	column Weekend = IF(WEEKDAY(Calendar[Date], 2) >= 6, "Y", "N")
+		dataType: string
+		lineageTag: 285c5048-dde5-49b9-867b-6a6a0624fbd4
+		summarizeBy: none
+
+	column 'End of Month' = EOMONTH(Calendar[Date], 0)
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: 6e878cdf-55e1-4241-8580-2b591ee8e3e2
+		summarizeBy: none
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\Market_Calendar.csv"), [Delimiter=",", Columns=1, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Types = Table.TransformColumnTypes(Headers, {{"date", type date}}),
+					Renamed = Table.RenameColumns(Types, {{"date", "Date"}}),
+					AddStartOfWeek = Table.AddColumn(Renamed, "Start of Week", each Date.StartOfWeek([Date], Day.Sunday), type date),
+					AddNameOfDay = Table.AddColumn(AddStartOfWeek, "Name of Day", each Date.DayOfWeekName([Date]), type text),
+					AddStartOfMonth = Table.AddColumn(AddNameOfDay, "Start of Month", each Date.StartOfMonth([Date]), type date),
+					AddNameOfMonth = Table.AddColumn(AddStartOfMonth, "Name of Month", each Date.MonthName([Date]), type text),
+					AddQuarterOfYear = Table.AddColumn(AddNameOfMonth, "Quarter of Year", each Date.QuarterOfYear([Date]), Int64.Type),
+					AddYear = Table.AddColumn(AddQuarterOfYear, "Year", each Date.Year([Date]), Int64.Type),
+					AddQuarter = Table.AddColumn(AddYear, "Quarter", each "Q" & Text.From([Quarter of Year]), type text),
+					AddMonth = Table.AddColumn(AddQuarter, "Month", each [Name of Month], type text),
+					AddMonthNumber = Table.AddColumn(AddMonth, "Month Number", each Date.Month([Date]), Int64.Type),
+					AddMonthYear = Table.AddColumn(AddMonthNumber, "Month Year", each Date.ToText([Date], "MMM yyyy"), type text),
+					AddMonthYearSort = Table.AddColumn(AddMonthYear, "Month Year Sort", each [Year] * 100 + [Month Number], Int64.Type)
+				in
+					AddMonthYearSort

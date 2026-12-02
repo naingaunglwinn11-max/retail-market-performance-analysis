@@ -1,0 +1,7 @@
+store_id,region_id,store_type,store_name,store_street_address,store_city,store_state,store_country,store_phone,first_opened_date,last_remodel_date,total_sqft,grocery_sqft
+1,1,Market,Demo Store 01,Fictional location,Demo North,Demo North,USA,202-555-0101,1995-01-01,1996-01-01,9200,5100
+2,2,Express,Demo Store 02,Fictional location,Demo West,Demo West,Canada,202-555-0102,1995-01-01,1996-01-01,10400,5900
+3,3,Market,Demo Store 03,Fictional location,Demo South,Demo South,Mexico,202-555-0103,1995-01-01,1996-01-01,11600,6700
+4,1,Express,Demo Store 04,Fictional location,Demo North,Demo North,USA,202-555-0104,1995-01-01,1996-01-01,12800,7500
+5,2,Market,Demo Store 05,Fictional location,Demo West,Demo West,Canada,202-555-0105,1995-01-01,1996-01-01,14000,8300
+6,3,Express,Demo Store 06,Fictional location,Demo South,Demo South,Mexico,202-555-0106,1995-01-01,1996-01-01,15200,9100

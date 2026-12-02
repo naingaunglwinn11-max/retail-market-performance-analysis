@@ -1,0 +1,36 @@
+relationship a9c1bf00-f5f0-48f2-bdc5-462b40abb4ba
+	fromColumn: Transaction_Data.'Transaction Date'
+	toColumn: Calendar.Date
+
+relationship 781bbfca-090a-43cf-8dc7-86491ed2935b
+	isActive: false
+	fromColumn: Transaction_Data.'Stock Date'
+	toColumn: Calendar.Date
+
+relationship cf53ec7e-fb78-4481-b01c-ee7fd4981a01
+	fromColumn: Transaction_Data.'Product ID'
+	toColumn: Products.'Product ID'
+
+relationship c59b4b61-c037-44f1-b317-df6f806ea235
+	fromColumn: Transaction_Data.'Customer ID'
+	toColumn: Customers.'Customer ID'
+
+relationship bb484e6d-e4f5-4bbb-8ed1-a9715b7cd831
+	fromColumn: Transaction_Data.'Store ID'
+	toColumn: Stores.'Store ID'
+
+relationship 80235036-5eaa-4d03-be19-39a32006d89c
+	fromColumn: Return_Data.'Return Date'
+	toColumn: Calendar.Date
+
+relationship 84d76d55-c886-4676-9f44-f022c2742f49
+	fromColumn: Return_Data.'Product ID'
+	toColumn: Products.'Product ID'
+
+relationship 82fafcd5-043b-4d96-bf71-e270d640a158
+	fromColumn: Return_Data.'Store ID'
+	toColumn: Stores.'Store ID'
+
+relationship 9c31b270-b0a0-4bc3-83d6-5d19e5a26dd7
+	fromColumn: Stores.'Region ID'
+	toColumn: Regions.'Region ID'

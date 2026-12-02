@@ -1,0 +1,117 @@
+table Stores
+	lineageTag: a775aa50-6a6e-4ef8-a1fa-5f51759e8355
+
+	column 'Store ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: b0467d7e-a2fa-4fd0-9c93-956af9bb281c
+		summarizeBy: none
+		sourceColumn: Store ID
+
+	column 'Region ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4580a611-8a67-452c-bc5b-3d18bb5fc49e
+		summarizeBy: none
+		sourceColumn: Region ID
+
+	column Store
+		dataType: string
+		lineageTag: ab802483-d1eb-4cb4-afa4-7eb6c9c58090
+		summarizeBy: none
+		sourceColumn: Store
+
+	column 'Store Type'
+		dataType: string
+		lineageTag: e755054f-41c1-4944-b74d-a0b763d77746
+		summarizeBy: none
+		sourceColumn: Store Type
+
+	column City
+		dataType: string
+		lineageTag: 62f74b20-8e7f-46d5-a998-fb1fe1ab5cf5
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: 36a2ca4d-f934-4a38-8ea2-696babfb8802
+		summarizeBy: none
+		sourceColumn: State
+
+	column Country
+		dataType: string
+		lineageTag: f7709c54-179a-4d9e-b25a-b50e2ffec490
+		summarizeBy: none
+		sourceColumn: Country
+
+	column full_address
+		dataType: string
+		lineageTag: 1ac71ebd-d8c4-4767-b655-c8326281829f
+		summarizeBy: none
+		sourceColumn: full_address
+
+	column area_code
+		dataType: string
+		lineageTag: f3edcae9-c72a-4334-8f32-52542950c831
+		summarizeBy: none
+		sourceColumn: area_code
+
+	column 'Sales District' = RELATED(Regions[Sales District])
+		dataType: string
+		lineageTag: 9d9b40c3-f83c-497f-98df-36116c40e2a6
+		summarizeBy: none
+
+	column 'Sales Region' = RELATED(Regions[Sales Region])
+		dataType: string
+		lineageTag: cdc74f80-cabd-4105-a607-cf55a6f391b2
+		summarizeBy: none
+
+	column 'Total SqFt'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8f4eb770-4e5f-42dd-8ec9-0da25c88912f
+		summarizeBy: sum
+		sourceColumn: Total SqFt
+
+	column 'Grocery SqFt'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 09bf17bd-0b9a-4507-8e3a-358bdc83748a
+		summarizeBy: sum
+		sourceColumn: Grocery SqFt
+
+	column 'First Opened Date'
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: 234220a0-65f4-47eb-a91e-67f5363a7894
+		summarizeBy: none
+		sourceColumn: First Opened Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Last Remodel Date'
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: bd9a074f-d7b8-413b-98c0-ce5f0f3c478a
+		summarizeBy: none
+		sourceColumn: Last Remodel Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Stores = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\Market_Stores.csv"), [Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Types = Table.TransformColumnTypes(Headers, {{"store_id", Int64.Type}, {"region_id", Int64.Type}, {"store_phone", type text}, {"first_opened_date", type date}, {"last_remodel_date", type date}, {"total_sqft", Int64.Type}, {"grocery_sqft", Int64.Type}}),
+					FullAddress = Table.AddColumn(Types, "full_address", each Text.Combine({[store_city], [store_state], [store_country]}, ", "), type text),
+					AreaCode = Table.AddColumn(FullAddress, "area_code", each Text.BeforeDelimiter([store_phone], "-"), type text),
+					Selected = Table.SelectColumns(AreaCode, {"store_id", "region_id", "store_type", "store_name", "store_city", "store_state", "store_country", "full_address", "area_code", "first_opened_date", "last_remodel_date", "total_sqft", "grocery_sqft"}),
+					Final = Table.RenameColumns(Selected, {{"store_id", "Store ID"}, {"region_id", "Region ID"}, {"store_type", "Store Type"}, {"store_name", "Store"}, {"store_city", "City"}, {"store_state", "State"}, {"store_country", "Country"}, {"first_opened_date", "First Opened Date"}, {"last_remodel_date", "Last Remodel Date"}, {"total_sqft", "Total SqFt"}, {"grocery_sqft", "Grocery SqFt"}})
+				in
+					Final

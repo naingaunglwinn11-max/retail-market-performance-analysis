@@ -1,0 +1,17 @@
+{
+  "source": "Fictional deterministic demonstration fixtures",
+  "expected": {
+    "sales_line_count": 288,
+    "sales_quantity": 1016,
+    "gross_sales": 8638.00,
+    "cost_of_goods": 6606.00,
+    "gross_profit": 2032.00,
+    "gross_margin": 0.23524,
+    "return_quantity": 72,
+    "return_rate": 0.070866,
+    "active_customers": 48,
+    "registered_customers": 48,
+    "products": 12,
+    "stores": 6
+  }
+}

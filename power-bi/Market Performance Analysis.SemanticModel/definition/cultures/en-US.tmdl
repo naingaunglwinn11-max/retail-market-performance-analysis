@@ -1,0 +1,31 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "1.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "table_measures.donut_selected_share_center": {
+			      "Binding": {
+			        "ConceptualEntity": "_Measures",
+			        "ConceptualProperty": "Donut Selected Share Center"
+			      },
+			      "State": "Generated"
+			    },
+			    "table_measures.donut_low_fat_share_fixed": {
+			      "Binding": {
+			        "ConceptualEntity": "_Measures",
+			        "ConceptualProperty": "Donut Low Fat Share Fixed"
+			      },
+			      "State": "Generated"
+			    },
+			    "table_measures.donut_regular_share_fixed": {
+			      "Binding": {
+			        "ConceptualEntity": "_Measures",
+			        "ConceptualProperty": "Donut Regular Share Fixed"
+			      },
+			      "State": "Generated"
+			    }
+			  }
+			}
+		contentType: json

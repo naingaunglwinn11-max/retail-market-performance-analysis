@@ -7,7 +7,10 @@ from pathlib import Path
 
 
 def rows(data, filename):
-    with (data / f"Market_{filename}.csv").open(encoding="utf-8-sig", newline="") as handle:
+    file = data / f"Market_{filename}.csv"
+    if filename.startswith("Transactions_") and not file.is_file():
+        file = data / "Market Transactions" / file.name
+    with file.open(encoding="utf-8-sig", newline="") as handle:
         yield from csv.DictReader(handle)
 
 

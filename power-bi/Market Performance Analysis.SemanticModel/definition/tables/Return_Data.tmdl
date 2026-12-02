@@ -1,0 +1,55 @@
+table Return_Data
+	lineageTag: 32d9f128-fb5d-4895-b36f-d52b852c5631
+
+	column 'Return Line ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 995061c6-4757-4010-a151-44ecb6d8b55e
+		summarizeBy: none
+		sourceColumn: Return Line ID
+
+	column 'Return Date'
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: ab8b96b0-d7e4-46d9-a78f-d9ecb7f9d841
+		summarizeBy: none
+		sourceColumn: Return Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Product ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0c25a8f5-5841-428e-8e92-b1277f9f05ef
+		summarizeBy: none
+		sourceColumn: Product ID
+
+	column 'Store ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: adba3350-d14a-4e87-be5b-ab77ea90306d
+		summarizeBy: none
+		sourceColumn: Store ID
+
+	column Quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2d12a709-eac8-4af0-ac91-b11853cda9f2
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	partition Return_Data = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\Market_Returns_1997-1998.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Types = Table.TransformColumnTypes(Headers, {{"return_date", type date}, {"product_id", Int64.Type}, {"store_id", Int64.Type}, {"quantity", Int64.Type}}),
+					Renamed = Table.RenameColumns(Types, {{"return_date", "Return Date"}, {"product_id", "Product ID"}, {"store_id", "Store ID"}, {"quantity", "Quantity"}}),
+					AddLineID = Table.AddIndexColumn(Renamed, "Return Line ID", 1, 1, Int64.Type)
+				in
+					AddLineID

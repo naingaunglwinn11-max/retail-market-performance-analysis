@@ -1,0 +1,556 @@
+table _Measures
+	lineageTag: a88dee4d-59a9-4ff6-b678-1e4a30b62406
+
+	/// Total units recorded in the transaction fact table.
+	measure 'Quantity Sold' = SUM(Transaction_Data[Quantity])
+		formatString: #,0
+		displayFolder: Assignment Measures
+		lineageTag: 7946c4da-d6da-4163-b9a7-cb437afaac49
+
+	/// Total units recorded in the returns fact table.
+	measure 'Quantity Returned' = SUM(Return_Data[Quantity])
+		formatString: #,0
+		displayFolder: Assignment Measures
+		lineageTag: 43218e65-716a-41f2-b090-1187014e6b9a
+
+	/// Number of transaction line records, not distinct customer orders.
+	measure 'Total Transactions' = COUNTROWS(Transaction_Data)
+		formatString: #,0
+		displayFolder: Assignment Measures
+		lineageTag: b6e1b3f5-e150-4a13-8586-ab47a068e4a1
+
+	/// Number of return line records.
+	measure 'Total Returns' = COUNTROWS(Return_Data)
+		formatString: #,0
+		displayFolder: Assignment Measures
+		lineageTag: 8643d692-eb0e-468e-ac77-be3c5213eff5
+
+	/// Returned units divided by sold units in the current filter context.
+	measure 'Return Rate' = DIVIDE([Quantity Returned], [Quantity Sold])
+		formatString: 0.00%
+		displayFolder: Assignment Measures
+		lineageTag: 5e9e305e-c23c-4165-8d22-de1ca74e66fb
+
+	/// Sold quantity multiplied by the related product retail price.
+	measure 'Total Revenue' = SUMX(Transaction_Data, Transaction_Data[Quantity] * RELATED(Products[Retail Price]))
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Assignment Measures
+		lineageTag: cace22f4-83c4-4800-8eba-46c137b1823f
+
+	/// Sold quantity multiplied by the related product unit cost.
+	measure 'Total Cost' = SUMX(Transaction_Data, Transaction_Data[Quantity] * RELATED(Products[Product Cost]))
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Assignment Measures
+		lineageTag: 72779513-e195-4b9d-bd19-b72bcc82a536
+
+	/// Total revenue less total product cost.
+	measure 'Total Profit' = [Total Revenue] - [Total Cost]
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Assignment Measures
+		lineageTag: 8d557a08-f47f-4328-9905-72c74b9b2422
+
+	/// Total profit divided by total revenue.
+	measure 'Profit Margin' = DIVIDE([Total Profit], [Total Revenue])
+		formatString: 0.00%
+		displayFolder: Assignment Measures
+		lineageTag: 826b0664-1331-4d48-92cc-b325a0cc45ba
+
+	/// Distinct product names in the current filter context.
+	measure 'Unique Products' = DISTINCTCOUNT(Products[Product])
+		formatString: #,0
+		displayFolder: Assignment Measures
+		lineageTag: e1797346-7d5f-43b1-bd4d-98d951e4894b
+
+	/// Revenue from the beginning of the selected calendar year through the current date context.
+	measure 'YTD Revenue' = CALCULATE([Total Revenue], DATESYTD(Calendar[Date]))
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Assignment Measures\Time Intelligence
+		lineageTag: 18ddb964-2acf-499b-b59e-8ca9e06d8629
+
+	/// Transaction line count shifted one calendar month earlier.
+	measure 'Last Month Transactions' = CALCULATE([Total Transactions], DATEADD(Calendar[Date], -1, MONTH))
+		formatString: #,0
+		displayFolder: Assignment Measures\Time Intelligence
+		lineageTag: fa194565-9899-4648-a64a-167e67cd638d
+
+	/// Revenue shifted one calendar month earlier.
+	measure 'Last Month Revenue' = CALCULATE([Total Revenue], DATEADD(Calendar[Date], -1, MONTH))
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Assignment Measures\Time Intelligence
+		lineageTag: dc0e940a-7a2d-46d4-b1ff-db2e2ad43b22
+
+	/// Profit shifted one calendar month earlier.
+	measure 'Last Month Profit' = CALCULATE([Total Profit], DATEADD(Calendar[Date], -1, MONTH))
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Assignment Measures\Time Intelligence
+		lineageTag: 038815dc-3f51-4b4a-a830-b525b0c513e2
+
+	/// Return line count shifted one calendar month earlier.
+	measure 'Last Month Returns' = CALCULATE([Total Returns], DATEADD(Calendar[Date], -1, MONTH))
+		formatString: #,0
+		displayFolder: Assignment Measures\Time Intelligence
+		lineageTag: 79e08cda-52c3-443d-bd3f-c11a1d48f756
+
+	/// Distinct product brands in the current filter context.
+	measure 'Brand Count' = DISTINCTCOUNT(Products[Brand])
+		formatString: #,0
+		displayFolder: Validation Support
+		lineageTag: 1d793d78-f132-4c70-a43e-231b20ace865
+
+	/// Average catalog retail price in the current product context.
+	measure 'Average Retail Price' = AVERAGE(Products[Retail Price])
+		formatString: $0.00
+		displayFolder: Validation Support
+		lineageTag: 3381f330-d771-460b-b032-dd36fd19e730
+
+	/// Validation benchmark for the Washington brand average retail price.
+	measure 'Demo Orchard Average Retail Price' = CALCULATE([Average Retail Price], Products[Brand] = "Demo Orchard")
+		formatString: $0.00
+		displayFolder: Validation Support
+		lineageTag: e07e422b-d7c6-4454-a9c8-7507f444e1e8
+
+	/// Validation benchmark for the Green Ribbon brand average retail price.
+	measure 'Demo Pantry Average Retail Price' = CALCULATE([Average Retail Price], Products[Brand] = "Demo Pantry")
+		formatString: $0.00
+		displayFolder: Validation Support
+		lineageTag: 6aaf1e12-0804-41b4-9dfd-f97a931ececb
+
+	/// Revenue per unit sold in the current filter context.
+	measure 'Average Selling Price' = DIVIDE([Total Revenue], [Quantity Sold])
+		formatString: $0.00
+		displayFolder: Sales
+		lineageTag: 42ba550a-010f-48fa-ae0a-e410c4c28cfa
+
+	/// Distinct customers represented in filtered transaction data.
+	measure 'Active Customers' = DISTINCTCOUNT(Transaction_Data[Customer ID])
+		formatString: #,0
+		displayFolder: Customer
+		lineageTag: 710857f7-22ac-49cc-8b86-cca0fdb12bb4
+
+	/// Average revenue per active customer.
+	measure 'Sales per Customer' = DIVIDE([Total Revenue], [Active Customers])
+		formatString: $#,0.00
+		displayFolder: Customer
+		lineageTag: 6e81092b-4208-439d-ab6f-9d58568e2654
+
+	/// Average sold units per active customer.
+	measure 'Units per Customer' = DIVIDE([Quantity Sold], [Active Customers])
+		formatString: #,0.0
+		displayFolder: Customer
+		lineageTag: 29571cc6-a1b3-4209-a599-845164475669
+
+	/// Distinct products represented in filtered transaction data.
+	measure 'Active Products' = DISTINCTCOUNT(Transaction_Data[Product ID])
+		formatString: #,0
+		displayFolder: Product
+		lineageTag: 906e0502-e221-4d0a-bd43-1439398530a2
+
+	/// Distinct stores represented in filtered transaction data.
+	measure 'Active Stores' = DISTINCTCOUNT(Transaction_Data[Store ID])
+		formatString: #,0
+		displayFolder: Store
+		lineageTag: 52415dd4-57ba-4c93-90a6-071f368aee24
+
+	/// Revenue shifted one calendar year earlier.
+	measure 'Previous Year Sales' = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Calendar[Date]))
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Time Comparison
+		lineageTag: 96b54371-6601-4456-a156-4cee3df350d2
+
+	/// Percentage revenue change versus the same period one year earlier.
+	measure 'Sales Growth %' = DIVIDE([Total Revenue] - [Previous Year Sales], [Previous Year Sales])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Comparison
+		lineageTag: 85fa3e35-979d-48e1-9de5-cf4cce97e060
+
+	/// Return rate shifted one calendar month earlier.
+	measure 'Previous Month Return Rate' = CALCULATE([Return Rate], DATEADD(Calendar[Date], -1, MONTH))
+		formatString: 0.00%
+		displayFolder: Time Comparison
+		lineageTag: 9efca3e6-b367-4f73-8576-02dfba63eb89
+
+	/// Percentage-point change in return rate versus the previous month.
+	measure 'Return Rate Change' = [Return Rate] - [Previous Month Return Rate]
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Time Comparison
+		lineageTag: c735a633-47d5-4ae3-9cd8-3981c88180fa
+
+	/// Readable summary of the current year, country, and brand selections.
+	measure 'Dynamic Report Context' =
+			VAR SelectedYear = IF(HASONEVALUE(Calendar[Year]), FORMAT(SELECTEDVALUE(Calendar[Year]), "0"), "All years")
+			VAR SelectedCountry = IF(HASONEVALUE(Stores[Country]), SELECTEDVALUE(Stores[Country]), "All countries")
+			VAR SelectedBrand = IF(HASONEVALUE(Products[Brand]), SELECTEDVALUE(Products[Brand]), "All brands")
+			RETURN SelectedYear & "  |  " & SelectedCountry & "  |  " & SelectedBrand
+		displayFolder: Report Context
+		lineageTag: 42763606-a90e-43da-b9c0-921b922a00b7
+
+	/// Classifies stores by productivity and return risk versus company benchmarks.
+	measure 'Store Performance Segment' =
+			VAR BenchmarkProductivity = CALCULATE([Sales per SqFt], REMOVEFILTERS(Stores[Store]))
+			VAR BenchmarkReturns = CALCULATE([Return Rate], REMOVEFILTERS(Stores[Store]))
+			RETURN
+				SWITCH(
+					TRUE(),
+					[Sales per SqFt] >= BenchmarkProductivity && [Return Rate] <= BenchmarkReturns, "High productivity / Low returns",
+					[Sales per SqFt] >= BenchmarkProductivity, "High productivity / High returns",
+					[Return Rate] <= BenchmarkReturns, "Low productivity / Low returns",
+					"Low productivity / High returns"
+				)
+		displayFolder: Store
+		lineageTag: 279007bc-f55f-4b68-bd57-b1d51fdab987
+
+	/// Teal for stores at or below the return benchmark and crimson above it.
+	measure 'Store Risk Color' =
+			VAR BenchmarkReturns = CALCULATE([Return Rate], REMOVEFILTERS(Stores[Store]))
+			RETURN IF([Return Rate] > BenchmarkReturns, "#B42318", "#0B6E75")
+		displayFolder: Store
+		lineageTag: 21561d60-9315-4d5f-be9c-fe88fb009091
+
+	/// Green for non-negative year-over-year growth and crimson otherwise.
+	measure 'Sales Growth Color' = IF([Sales Growth %] >= 0, "#1A7F37", "#B42318")
+		displayFolder: Report Context
+		lineageTag: 16124527-514e-4c5b-9bda-a1f99430c53e
+
+	/// Green when return rate improves or holds and crimson when it increases.
+	measure 'Return Rate Change Color' = IF([Return Rate Change] <= 0, "#1A7F37", "#B42318")
+		displayFolder: Report Context
+		lineageTag: 494a3b6a-edb2-4e0d-adc5-22d0a95e4745
+
+	/// Average days between stock date and transaction date.
+	measure 'Average Inventory Age' = AVERAGE(Transaction_Data[Inventory Age Days])
+		formatString: #,0.0
+		displayFolder: Product
+		lineageTag: 964b2eee-8688-4fcb-acac-2723ec0a3681
+
+	/// Total floor area across distinct stores in the current filter context.
+	measure 'Store Floor Area' = SUMX(VALUES(Stores[Store ID]), CALCULATE(MAX(Stores[Total SqFt])))
+		formatString: #,0
+		displayFolder: Store
+		lineageTag: 0ef5a5a1-899b-4419-b3a6-1da658b880f7
+
+	/// Revenue generated per square foot of store floor area.
+	measure 'Sales per SqFt' = DIVIDE([Total Revenue], [Store Floor Area])
+		formatString: $0.00
+		displayFolder: Store
+		lineageTag: 6bfec67c-f600-40f7-b227-fce9dc161976
+
+	/// Profit generated per square foot of store floor area.
+	measure 'Profit per SqFt' = DIVIDE([Total Profit], [Store Floor Area])
+		formatString: $0.00
+		displayFolder: Store
+		lineageTag: a01acd2d-e823-447d-a116-fe41b0c42bd2
+
+	/// Revenue returned only for the top ten selected brands.
+	measure 'Top Brand Sales' =
+			VAR BrandRank = RANKX(ALLSELECTED(Products[Brand]), [Total Revenue],, DESC, Dense)
+			RETURN IF(BrandRank <= 10, [Total Revenue])
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Ranking
+		lineageTag: 8d0858bf-ccd4-485e-8799-bc7bc80eaf03
+
+	/// Revenue returned only for the top twelve selected products.
+	measure 'Top Product Sales' =
+			VAR ProductRank = RANKX(ALLSELECTED(Products[Product]), [Total Revenue],, DESC, Dense)
+			RETURN IF(ProductRank <= 12, [Total Revenue])
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Ranking
+		lineageTag: 42b493a9-75ba-42a6-b3f6-7d438fe2eb2c
+
+	/// Revenue returned only for the top fifteen selected customers.
+	measure 'Top Customer Sales' =
+			VAR CustomerRank = RANKX(ALLSELECTED(Customers[Full Name]), [Total Revenue],, DESC, Dense)
+			RETURN IF(CustomerRank <= 15, [Total Revenue])
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Ranking
+		lineageTag: f8dd6543-5193-4311-afd6-705b957c9468
+
+	/// Revenue returned only for the top twelve selected stores.
+	measure 'Top Store Sales' =
+			VAR StoreRank = RANKX(ALLSELECTED(Stores[Store]), [Total Revenue],, DESC, Dense)
+			RETURN IF(StoreRank <= 12, [Total Revenue])
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Ranking
+		lineageTag: 0dc20efc-2d93-4a7e-a2a7-af75974b16bc
+
+	/// Consolidated model-wide data-quality exceptions; ignores report filters.
+	measure 'Data Quality Issue Count' =
+			VAR MissingTransactionProduct =
+				CALCULATE(
+					COUNTROWS(FILTER(Transaction_Data, ISBLANK(RELATED(Products[Product ID])))),
+					REMOVEFILTERS()
+				)
+			VAR MissingTransactionCustomer =
+				CALCULATE(
+					COUNTROWS(FILTER(Transaction_Data, ISBLANK(RELATED(Customers[Customer ID])))),
+					REMOVEFILTERS()
+				)
+			VAR MissingTransactionStore =
+				CALCULATE(
+					COUNTROWS(FILTER(Transaction_Data, ISBLANK(RELATED(Stores[Store ID])))),
+					REMOVEFILTERS()
+				)
+			VAR MissingReturnProduct =
+				CALCULATE(
+					COUNTROWS(FILTER(Return_Data, ISBLANK(RELATED(Products[Product ID])))),
+					REMOVEFILTERS()
+				)
+			VAR MissingReturnStore =
+				CALCULATE(
+					COUNTROWS(FILTER(Return_Data, ISBLANK(RELATED(Stores[Store ID])))),
+					REMOVEFILTERS()
+				)
+			VAR BlankFactDates =
+				CALCULATE(COUNTBLANK(Transaction_Data[Transaction Date]), REMOVEFILTERS())
+					+ CALCULATE(COUNTBLANK(Return_Data[Return Date]), REMOVEFILTERS())
+			VAR InvalidQuantityRows =
+				CALCULATE(
+					COUNTROWS(FILTER(Transaction_Data, Transaction_Data[Quantity] <= 0)),
+					REMOVEFILTERS()
+				)
+					+ CALCULATE(
+						COUNTROWS(FILTER(Return_Data, Return_Data[Quantity] <= 0)),
+						REMOVEFILTERS()
+					)
+			VAR DuplicateDimensionKeys =
+				CALCULATE(COUNTROWS(Products) - DISTINCTCOUNT(Products[Product ID]), REMOVEFILTERS())
+					+ CALCULATE(COUNTROWS(Customers) - DISTINCTCOUNT(Customers[Customer ID]), REMOVEFILTERS())
+					+ CALCULATE(COUNTROWS(Stores) - DISTINCTCOUNT(Stores[Store ID]), REMOVEFILTERS())
+			VAR ProductStoreGrain =
+				CALCULATETABLE(
+					SUMMARIZECOLUMNS(
+						Products[Product ID],
+						Stores[Store ID],
+						"@Sold", [Quantity Sold],
+						"@Returned", [Quantity Returned]
+					),
+					REMOVEFILTERS()
+				)
+			VAR ReturnExceedsSalesPairs =
+				COUNTROWS(FILTER(ProductStoreGrain, [@Returned] > [@Sold] && [@Returned] > 0))
+			RETURN
+				MissingTransactionProduct
+					+ MissingTransactionCustomer
+					+ MissingTransactionStore
+					+ MissingReturnProduct
+					+ MissingReturnStore
+					+ BlankFactDates
+					+ InvalidQuantityRows
+					+ DuplicateDimensionKeys
+					+ ReturnExceedsSalesPairs
+		formatString: #,0
+		displayFolder: Data Quality
+		lineageTag: da33eef5-3c65-4db5-bcde-74201ebbea09
+
+	/// Latest transaction date loaded into the model, independent of report filters.
+	measure 'Data Through Date' = CALCULATE(MAX(Transaction_Data[Transaction Date]), REMOVEFILTERS())
+		formatString: dd mmm yyyy
+		displayFolder: Data Quality
+		lineageTag: 9f274d12-b59c-4c80-9a16-c4a1669e32f5
+
+	/// Compact freshness label for the executive header.
+	measure 'Data Through Label' = "Data through " & FORMAT([Data Through Date], "dd mmm yyyy")
+		displayFolder: Data Quality
+		lineageTag: 4fbf9ee8-f4f8-47dc-91d4-753b608cb09c
+
+	/// Presentation-ready validation status and latest loaded transaction date.
+	measure 'Data Quality Summary' =
+			VAR IssueCount = [Data Quality Issue Count]
+			VAR ThroughDate = [Data Through Date]
+			RETURN
+				IF(
+					ISBLANK(ThroughDate),
+					"WARNING | No transaction dates loaded",
+					IF(
+						IssueCount = 0,
+						"PASS | No data-quality issues | Data through " & FORMAT(ThroughDate, "dd mmm yyyy"),
+						"WARNING | " & FORMAT(IssueCount, "#,0") & " data-quality issues | Data through " & FORMAT(ThroughDate, "dd mmm yyyy")
+					)
+				)
+		displayFolder: Data Quality
+		lineageTag: d81c8917-82e3-42ad-becc-ba5f0290fe83
+
+	/// Semantic status color for the model-wide data-quality result.
+	measure 'Data Quality Status Color' = IF([Data Quality Issue Count] = 0 && NOT ISBLANK([Data Through Date]), "#1A7F37", "#B42318")
+		displayFolder: Data Quality
+		lineageTag: b5566b34-23e9-4e01-8f6d-a7bf24b97625
+
+	/// Compact executive-card comparison that remains readable in a single line.
+	measure 'Sales Growth Comparison' =
+			IF(
+				ISBLANK([Previous Year Sales]),
+				"No prior-year comparison",
+				FORMAT([Sales Growth %], "+0.0%;-0.0%;0.0%") & " vs previous year"
+			)
+		displayFolder: Time Comparison
+		lineageTag: 72242e40-61a6-408b-aa25-75edeb14a9a5
+
+	/// Compact executive-card comparison that remains readable in a single line.
+	measure 'Return Rate Comparison' =
+			IF(
+				ISBLANK([Previous Month Return Rate]),
+				"No previous-month comparison",
+				FORMAT([Return Rate Change], "+0.00%;-0.00%;0.00%") & " vs previous month"
+			)
+		displayFolder: Time Comparison
+		lineageTag: 1ed8f75f-58d6-4ddb-be9b-fd8d854c7b9d
+
+	/// Supplies stable, accessible category colors for the Low Fat versus Regular pie chart.
+	measure 'Low Fat Status Color' =
+			SWITCH(
+				SELECTEDVALUE(Products[Low Fat Label]),
+				"Regular", "#0B6E75",
+				"Low Fat", "#6FA8B8",
+				"#98A2B3"
+			)
+		displayFolder: Product
+		lineageTag: 74e2f43a-9509-4e89-b399-d6ad2dc17cb6
+
+	/// Company return rate with the individual-store filter removed.
+	measure 'Company Return Rate Benchmark' = CALCULATE([Return Rate], REMOVEFILTERS(Stores[Store]))
+		formatString: 0.00%
+		displayFolder: Benchmarks
+		lineageTag: 4e809f5a-2192-4d80-8d77-8db42cbad699
+
+	/// Company sales-per-square-foot result with the individual-store filter removed.
+	measure 'Store Productivity Benchmark' = CALCULATE([Sales per SqFt], REMOVEFILTERS(Stores[Store]))
+		formatString: $0.00
+		displayFolder: Benchmarks
+		lineageTag: 05abfb37-14be-4e99-b835-8f720cd7b661
+
+	/// Average brand revenue across the currently selected brand portfolio.
+	measure 'Portfolio Revenue Benchmark' = AVERAGEX(ALLSELECTED(Products[Brand]), [Total Revenue])
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Benchmarks
+		lineageTag: b5fa0433-eaef-4cdc-b066-da4c559b37e3
+
+	/// Portfolio gross margin with the individual-brand filter removed.
+	measure 'Portfolio Margin Benchmark' = CALCULATE([Profit Margin], REMOVEFILTERS(Products[Brand]))
+		formatString: 0.0%
+		displayFolder: Benchmarks
+		lineageTag: 38c576b4-d7d8-4575-8320-92c2e52595b9
+
+	/// Store return rate minus the company return-rate benchmark.
+	measure 'Return Rate vs Benchmark' = [Return Rate] - [Company Return Rate Benchmark]
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: Variance Analysis
+		lineageTag: 5107fc60-a566-4669-8237-1f3bc7e0ac82
+
+	/// Brand gross margin minus the selected portfolio margin.
+	measure 'Margin vs Portfolio' = [Profit Margin] - [Portfolio Margin Benchmark]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Variance Analysis
+		lineageTag: 31e7998a-50a1-441e-b518-160a642140d9
+
+	/// Dynamic executive headline summarizing latest-year sales and growth.
+	measure 'Executive Insight Title' =
+			VAR LatestYear = MAX(Calendar[Year])
+			VAR LatestSales = CALCULATE([Total Revenue], REMOVEFILTERS(Calendar), Calendar[Year] = LatestYear)
+			VAR PriorSales = CALCULATE([Total Revenue], REMOVEFILTERS(Calendar), Calendar[Year] = LatestYear - 1)
+			VAR Growth = DIVIDE(LatestSales - PriorSales, PriorSales)
+			RETURN
+				IF(
+					ISBLANK(LatestSales),
+					"No sales found for the current selections",
+					IF(
+						ISBLANK(PriorSales),
+						FORMAT(LatestYear, "0") & " sales | " & FORMAT(LatestSales, "$#,0"),
+						FORMAT(LatestYear, "0") & " sales | " & FORMAT(LatestSales, "$#,0") & " | " & FORMAT(Growth, "+0.0%;-0.0%;0.0%") & " vs " & FORMAT(LatestYear - 1, "0")
+					)
+				)
+		displayFolder: Insight Titles
+		lineageTag: b0936233-08cf-41cd-adce-c66dbbf42da8
+
+	/// Dynamic headline identifying the leading selected brand and its revenue share.
+	measure 'Top Brand Insight Title' =
+			VAR BrandTable = ADDCOLUMNS(ALLSELECTED(Products[Brand]), "@Sales", [Total Revenue])
+			VAR TopBrandRow = TOPN(1, BrandTable, [@Sales], DESC, Products[Brand], ASC)
+			VAR TopBrand = MAXX(TopBrandRow, Products[Brand])
+			VAR TopSales = MAXX(TopBrandRow, [@Sales])
+			VAR SelectedSales = CALCULATE([Total Revenue], ALLSELECTED(Products[Brand]))
+			RETURN IF(ISBLANK(TopSales), "No brand sales found for the current selections", "Top brand: " & TopBrand & " | " & FORMAT(TopSales, "$#,0") & " | " & FORMAT(DIVIDE(TopSales, SelectedSales), "0.0%") & " share")
+		displayFolder: Insight Titles
+		lineageTag: 2b371570-5fb0-4e2d-855e-2c3883364340
+
+	/// Dynamic headline identifying the leading selected country and revenue share.
+	measure 'Country Mix Insight Title' =
+			VAR CountryTable = ADDCOLUMNS(ALLSELECTED(Stores[Country]), "@Sales", [Total Revenue])
+			VAR TopCountryRow = TOPN(1, CountryTable, [@Sales], DESC, Stores[Country], ASC)
+			VAR TopCountry = MAXX(TopCountryRow, Stores[Country])
+			VAR TopSales = MAXX(TopCountryRow, [@Sales])
+			VAR SelectedSales = CALCULATE([Total Revenue], ALLSELECTED(Stores[Country]))
+			RETURN IF(ISBLANK(TopSales), "No country sales found for the current selections", TopCountry & " leads country sales | " & FORMAT(DIVIDE(TopSales, SelectedSales), "0.0%") & " of selected revenue")
+		displayFolder: Insight Titles
+		lineageTag: 891d8cba-4049-4487-9711-23e9fae0c0ba
+
+	/// Dynamic headline identifying the leading low-fat status and revenue share.
+	measure 'Low Fat Insight Title' =
+			VAR StatusTable = ADDCOLUMNS(ALLSELECTED(Products[Low Fat Label]), "@Sales", [Total Revenue])
+			VAR TopStatusRow = TOPN(1, StatusTable, [@Sales], DESC, Products[Low Fat Label], ASC)
+			VAR TopStatus = MAXX(TopStatusRow, Products[Low Fat Label])
+			VAR TopSales = MAXX(TopStatusRow, [@Sales])
+			VAR SelectedSales = CALCULATE([Total Revenue], ALLSELECTED(Products[Low Fat Label]))
+			RETURN IF(ISBLANK(TopSales), "No product sales found for the current selections", TopStatus & " products lead | " & FORMAT(DIVIDE(TopSales, SelectedSales), "0.0%") & " of selected revenue")
+		displayFolder: Insight Titles
+		lineageTag: a9870e4e-e453-4c1b-bcba-6d0d7b01c232
+
+	/// Dynamic headline identifying the leading customer income band and revenue share.
+	measure 'Income Band Insight Title' =
+			VAR SegmentTable = ADDCOLUMNS(ALLSELECTED(Customers[Income Band]), "@Sales", [Total Revenue])
+			VAR TopSegmentRow = TOPN(1, SegmentTable, [@Sales], DESC, Customers[Income Band], ASC)
+			VAR TopSegment = MAXX(TopSegmentRow, Customers[Income Band])
+			VAR TopSales = MAXX(TopSegmentRow, [@Sales])
+			VAR SelectedSales = CALCULATE([Total Revenue], ALLSELECTED(Customers[Income Band]))
+			RETURN IF(ISBLANK(TopSales), "No income-segment sales found for the current selections", TopSegment & " leads income segments | " & FORMAT(DIVIDE(TopSales, SelectedSales), "0.0%") & " of selected revenue")
+		displayFolder: Insight Titles
+		lineageTag: 46b09883-530e-46fb-9691-cba15c30a779
+
+	/// Dynamic headline identifying the leading member-card segment and revenue share.
+	measure 'Member Card Insight Title' =
+			VAR SegmentTable = ADDCOLUMNS(ALLSELECTED(Customers[Member Card]), "@Sales", [Total Revenue])
+			VAR TopSegmentRow = TOPN(1, SegmentTable, [@Sales], DESC, Customers[Member Card], ASC)
+			VAR TopSegment = MAXX(TopSegmentRow, Customers[Member Card])
+			VAR TopSales = MAXX(TopSegmentRow, [@Sales])
+			VAR SelectedSales = CALCULATE([Total Revenue], ALLSELECTED(Customers[Member Card]))
+			RETURN IF(ISBLANK(TopSales), "No member-card sales found for the current selections", TopSegment & " members lead | " & FORMAT(DIVIDE(TopSales, SelectedSales), "0.0%") & " of selected revenue")
+		displayFolder: Insight Titles
+		lineageTag: f63045a7-cab4-4719-b84f-697be8a74032
+
+	/// Dynamic headline for Sales by Region, following the existing country insight.
+	measure 'Region Mix Insight Title' = VAR RegionTable = ADDCOLUMNS(ALLSELECTED(Stores[Sales Region]), "@Sales", [Total Revenue]) VAR TopRegionRow = TOPN(1, RegionTable, [@Sales], DESC, Stores[Sales Region], ASC) VAR TopRegion = MAXX(TopRegionRow, Stores[Sales Region]) VAR TopSales = MAXX(TopRegionRow, [@Sales]) VAR SelectedSales = CALCULATE([Total Revenue], ALLSELECTED(Stores[Sales Region])) RETURN IF(ISBLANK(TopSales), "No regional sales found for the current selections", TopRegion & " leads regional sales | " & FORMAT(TopSales, "$#,0") & " (" & FORMAT(DIVIDE(TopSales, SelectedSales), "0.0%") & " of selected revenue)")
+		displayFolder: Insight Titles
+		lineageTag: fcb03f59-6a46-4a44-8158-237b0c7df872
+
+	/// Distinct products in the catalog, respecting the selected product labels and product filters.
+	measure 'Product Type Listed Products' = DISTINCTCOUNT(Products[Product ID])
+		formatString: #,0
+		displayFolder: Product\Product Type Tooltip
+		lineageTag: 4d1ecd49-cdf8-544f-bc57-f8b48bb0dd07
+
+	/// Share of filtered revenue from each selected product type.
+	measure 'Product Type Revenue Share' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED(Products[Low Fat Label])))
+		formatString: 0.0%
+		displayFolder: Product\Product Type Tooltip
+		lineageTag: 37b1cbbf-cc88-52b7-807e-2a2c4f724caa
+
+	/// Revenue divided by catalog-listed products, not only products with transactions.
+	measure 'Product Type Revenue per Listed Product' = DIVIDE([Total Revenue], [Product Type Listed Products])
+		formatString: $#,0;($#,0);$#,0
+		displayFolder: Product\Product Type Tooltip
+		lineageTag: 494b511e-cb47-54af-81df-05de08956e29
+
+	/// Same-store revenue change from full-year 1997 to full-year 1998. Respects the store and non-date filters; N/A for stores without both years of sales.
+	measure 'Store Revenue Growth 1998 vs 1997 Tooltip' = VAR Rev97 = CALCULATE([Total Revenue], REMOVEFILTERS(Calendar), Calendar[Year] = 1997) VAR Rev98 = CALCULATE([Total Revenue], REMOVEFILTERS(Calendar), Calendar[Year] = 1998) RETURN IF(ISBLANK(Rev97) || Rev97 = 0 || ISBLANK(Rev98), "N/A", FORMAT(DIVIDE(Rev98 - Rev97, Rev97), "+0.0%;-0.0%;0.0%"))
+		displayFolder: Store\Year-over-Year
+		lineageTag: 3fb64ea0-e510-4306-9ac2-05250c5aa479
+
+	column ID
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3e41a91-d7fd-4117-9e48-b11def439d70
+		summarizeBy: none
+		sourceColumn: ID
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [ID = Int64.Type], {{1}})

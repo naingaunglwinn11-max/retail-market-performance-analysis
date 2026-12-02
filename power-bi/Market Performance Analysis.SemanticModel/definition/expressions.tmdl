@@ -1,0 +1,4 @@
+expression DataFolder = "C:\Portfolio\Retail\Data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b769fa0a-b1d1-476a-85da-8cd80ac019e3
+
+	annotation PBI_ResultType = Text

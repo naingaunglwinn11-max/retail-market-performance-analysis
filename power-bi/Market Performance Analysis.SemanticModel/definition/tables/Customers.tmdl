@@ -1,0 +1,179 @@
+table Customers
+	lineageTag: e3f46cd9-ce70-4d52-a86e-74fa99e41140
+
+	column 'Customer ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: b32ce421-5fdb-4949-8ca6-480b94cf1448
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Account Number'
+		dataType: string
+		lineageTag: 8921f4d2-62ef-4bcb-8c62-484ad62b4cda
+		summarizeBy: none
+		sourceColumn: Account Number
+
+	column 'Postal Code'
+		dataType: string
+		lineageTag: b1ee1f78-e79f-4045-9850-3b66228972bb
+		summarizeBy: none
+		sourceColumn: Postal Code
+
+	column 'Full Name'
+		dataType: string
+		lineageTag: 09d8f789-70a8-41fd-9413-a823e3471538
+		summarizeBy: none
+		sourceColumn: Full Name
+
+	column full_name
+		dataType: string
+		isHidden
+		lineageTag: 055810e3-d0bc-479f-9f66-6a53a2f40938
+		summarizeBy: none
+		sourceColumn: full_name
+
+	column has_children
+		dataType: string
+		lineageTag: 6b979e6f-11be-41d8-83f5-bfede546a0bd
+		summarizeBy: none
+		sourceColumn: has_children
+
+	column City
+		dataType: string
+		lineageTag: 5664fb43-a754-4cbc-8a3b-679e3f6ab7ba
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: b9b391c0-46f2-4eb3-8946-a311d07bfb0c
+		summarizeBy: none
+		sourceColumn: State
+
+	column Country
+		dataType: string
+		lineageTag: 9f103a1d-7c27-4e98-b788-1e494182227f
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Birthdate
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: ca177634-6705-45c8-9eb5-a328abc09a89
+		summarizeBy: none
+		sourceColumn: Birthdate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Age in 1998'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0df4c546-a874-4044-bfe7-b53577254548
+		summarizeBy: sum
+		sourceColumn: Age in 1998
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Group'
+		dataType: string
+		lineageTag: 5706380e-db8b-4e20-9b08-9a84f0c709ba
+		summarizeBy: none
+		sourceColumn: Age Group
+
+	column 'Marital Status'
+		dataType: string
+		lineageTag: 074f2fa9-7bcc-4d3a-9728-f9cd32cabee0
+		summarizeBy: none
+		sourceColumn: Marital Status
+
+	column 'Income Band'
+		dataType: string
+		lineageTag: 18d2e0f2-2dfc-4bdd-8dfe-23efdf495ae2
+		summarizeBy: none
+		sourceColumn: Income Band
+		sortByColumn: 'Income Sort'
+
+	column 'Income Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ee202137-e219-431e-9eef-06482d29fa61
+		summarizeBy: sum
+		sourceColumn: Income Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: cedc712d-b932-454a-a976-f5b84570ed08
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column 'Total Children'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f300b2c-e9ef-428c-87d4-2ba3dd9562fc
+		summarizeBy: sum
+		sourceColumn: Total Children
+
+	column 'Children at Home'
+		dataType: int64
+		formatString: 0
+		lineageTag: 13b20f1e-c0e2-4c70-8051-54e30b0ed70e
+		summarizeBy: sum
+		sourceColumn: Children at Home
+
+	column Education
+		dataType: string
+		lineageTag: 62b4b922-d1c9-4953-9fec-548093126d23
+		summarizeBy: none
+		sourceColumn: Education
+
+	column 'Member Card'
+		dataType: string
+		lineageTag: 9f52c40a-0d4b-4056-b4f3-59d425668f80
+		summarizeBy: none
+		sourceColumn: Member Card
+
+	column Occupation
+		dataType: string
+		lineageTag: e3875184-2aad-4227-a97a-aec58bbef7dc
+		summarizeBy: none
+		sourceColumn: Occupation
+
+	column Homeowner
+		dataType: string
+		lineageTag: 37f25061-e0f8-4f36-8a3f-fd41d03d5ebb
+		summarizeBy: none
+		sourceColumn: Homeowner
+
+	column Priority = IF(Customers[Homeowner] = "Y" && Customers[Member Card] = "Golden", "High", "Standard")
+		dataType: string
+		lineageTag: bceb7029-d5b8-4589-8b96-44f743373b56
+		summarizeBy: none
+
+	column Short_Country = UPPER(LEFT(Customers[Country], 3))
+		dataType: string
+		lineageTag: 2d5679c1-fa51-47b4-9951-1f068dd3e588
+		summarizeBy: none
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\Market_Customers.csv"), [Delimiter=",", Columns=20, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Types = Table.TransformColumnTypes(Headers, {{"customer_id", Int64.Type}, {"customer_acct_num", type text}, {"first_name", type text}, {"last_name", type text}, {"customer_city", type text}, {"customer_state_province", type text}, {"customer_postal_code", type text}, {"customer_country", type text}, {"birthdate", type date}, {"marital_status", type text}, {"yearly_income", type text}, {"gender", type text}, {"total_children", Int64.Type}, {"num_children_at_home", Int64.Type}, {"education", type text}, {"member_card", type text}, {"occupation", type text}, {"homeowner", type text}}),
+					FullName = Table.AddColumn(Types, "full_name", each [first_name] & " " & [last_name], type text),
+					DisplayFullName = Table.DuplicateColumn(FullName, "full_name", "Full Name"),
+					HasChildren = Table.AddColumn(DisplayFullName, "has_children", each if [total_children] = 0 then "N" else "Y", type text),
+					Age = Table.AddColumn(HasChildren, "Age in 1998", each Number.RoundDown(Duration.Days(#date(1998, 12, 31) - [birthdate]) / 365.25), Int64.Type),
+					AgeGroup = Table.AddColumn(Age, "Age Group", each if [Age in 1998] < 30 then "Under 30" else if [Age in 1998] < 40 then "30-39" else if [Age in 1998] < 50 then "40-49" else if [Age in 1998] < 60 then "50-59" else "60+", type text),
+					IncomeSort = Table.AddColumn(AgeGroup, "Income Sort", each if [yearly_income] = "$10K - $30K" then 1 else if [yearly_income] = "$30K - $50K" then 2 else if [yearly_income] = "$50K - $70K" then 3 else if [yearly_income] = "$70K - $90K" then 4 else if [yearly_income] = "$90K - $110K" then 5 else if [yearly_income] = "$110K - $130K" then 6 else if [yearly_income] = "$130K - $150K" then 7 else 8, Int64.Type),
+					Selected = Table.SelectColumns(IncomeSort, {"customer_id", "customer_acct_num", "customer_postal_code", "Full Name", "full_name", "has_children", "customer_city", "customer_state_province", "customer_country", "birthdate", "Age in 1998", "Age Group", "marital_status", "yearly_income", "Income Sort", "gender", "total_children", "num_children_at_home", "education", "member_card", "occupation", "homeowner"}),
+					Final = Table.RenameColumns(Selected, {{"customer_id", "Customer ID"}, {"customer_acct_num", "Account Number"}, {"customer_postal_code", "Postal Code"}, {"customer_city", "City"}, {"customer_state_province", "State"}, {"customer_country", "Country"}, {"birthdate", "Birthdate"}, {"marital_status", "Marital Status"}, {"yearly_income", "Income Band"}, {"gender", "Gender"}, {"total_children", "Total Children"}, {"num_children_at_home", "Children at Home"}, {"education", "Education"}, {"member_card", "Member Card"}, {"occupation", "Occupation"}, {"homeowner", "Homeowner"}})
+				in
+					Final

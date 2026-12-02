@@ -1,0 +1,82 @@
+table Transaction_Data
+	lineageTag: 5a3ba67d-444c-4b4d-99a9-7e6f4f6102e2
+
+	column 'Sales Line ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: bf19bba1-c738-457d-9de6-33daeb0b760a
+		summarizeBy: none
+		sourceColumn: Sales Line ID
+
+	column 'Transaction Date'
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: cc98d17b-b13d-4d3d-992c-08a18e169631
+		summarizeBy: none
+		sourceColumn: Transaction Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Stock Date'
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: a1b6f4f4-1899-403f-a17d-4833efb79eff
+		summarizeBy: none
+		sourceColumn: Stock Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Product ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ba364495-9375-401f-9b09-f7383b4a17d5
+		summarizeBy: none
+		sourceColumn: Product ID
+
+	column 'Customer ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 91fd92bb-3ba4-4d9f-9dbc-29f10a8957f3
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Store ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f847cbda-8e4f-4cfe-88c2-9df42096caee
+		summarizeBy: none
+		sourceColumn: Store ID
+
+	column Quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9dc1eb41-fb48-4b25-a689-e4a482919905
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column 'Inventory Age Days'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9ddbc323-24db-4703-8371-834cce4dbf32
+		summarizeBy: average
+		sourceColumn: Inventory Age Days
+
+	partition Transaction_Data = m
+		mode: import
+		source =
+				let
+					Source = Folder.Files(DataFolder & "\Market Transactions"),
+					TransactionFiles = Table.SelectRows(Source, each [Name] = "Market_Transactions_1997.csv" or [Name] = "Market_Transactions_1998.csv"),
+					Parsed = Table.AddColumn(TransactionFiles, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true])),
+					Combined = Table.Combine(Parsed[Data]),
+					Types = Table.TransformColumnTypes(Combined, {{"transaction_date", type date}, {"stock_date", type date}, {"product_id", Int64.Type}, {"customer_id", Int64.Type}, {"store_id", Int64.Type}, {"quantity", Int64.Type}}),
+					Renamed = Table.RenameColumns(Types, {{"transaction_date", "Transaction Date"}, {"stock_date", "Stock Date"}, {"product_id", "Product ID"}, {"customer_id", "Customer ID"}, {"store_id", "Store ID"}, {"quantity", "Quantity"}}),
+					AddInventoryAge = Table.AddColumn(Renamed, "Inventory Age Days", each Duration.Days([Transaction Date] - [Stock Date]), Int64.Type),
+					AddLineID = Table.AddIndexColumn(AddInventoryAge, "Sales Line ID", 1, 1, Int64.Type)
+				in
+					AddLineID
