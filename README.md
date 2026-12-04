@@ -2,6 +2,8 @@
 
 MATRIX College Business Intelligence and Data Analyst capstone. This Power BI project analyzes 1997–1998 sales and returns across the USA, Canada and Mexico. Its five report pages cover executive, product, customer, store and returns, and validation workflows.
 
+[Read the historical growth case study and view the dashboard design](docs/recorded-growth.md).
+
 ## Model
 
 Power Query prepares CSV inputs for the sales and returns fact tables. The semantic model connects them to calendar, product and store dimensions. Sales additionally connect to customers, and stores connect to regions. The model has nine declared relationships, including an inactive stock-date relationship. DAX measures cover revenue, cost, gross profit, margin, return rate, customer activity and period comparisons.
